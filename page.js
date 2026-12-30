@@ -9,16 +9,15 @@ const ease = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2, soft = t =
 const root = document.documentElement, stops = $$('.stop'), LAST = stops.length - 1;
 
 // ---------- chapters: words and names, fine without 3D ----------
-let at = 0, stirred = () => {}, peek = () => {};
+let at = 0, stirred = () => {};
 const swipes = matchMedia('(pointer:coarse)').matches; root.classList.toggle('swipes', swipes);
 const nav = $('nav'), PLAY = stops.map(s => +s.dataset.play);   // PLAY: seconds a chapter needs to show everything
 let goal = 0, pos = 0, vel = 0, q = 1, pace = 7;           // pos: where the lift is (0..5), q: how much of the chapter has played
 const names = stops.map((s, i) => { const b = document.createElement('button'); b.textContent = s.dataset.n; b.onclick = () => go(i); nav.append(b); return b; });
 const measure = () => root.style.setProperty('--mh', stops[at].offsetHeight + 58 + 'px');
-function open_(s, v) { const m = s.querySelector('.more'), b = s.querySelector('.look'); if (!m) return; m.classList.toggle('open', v); b.setAttribute('aria-expanded', v); if (!v && s.id === 'projects') hush(); if (v || s === stops[at]) peek(v ? (s.id === 'projects' ? .125 : .05) : 0); }
 function chapter(i) {
-  stops.forEach((s, j) => { s.classList.toggle('on', j === i); s.classList.toggle('past', j < i); if (j !== i) open_(s, false); });
-  at = i; peek(0); measure(); stirred(i);
+  stops.forEach((s, j) => { s.classList.toggle('on', j === i); s.classList.toggle('past', j < i); });
+  at = i; measure(); stirred(i); share(i); stops[i].id === 'projects' ? arrive() : hush();
 }
 const lis = $$('#kit li'), beats = stops.map(s => [...s.querySelectorAll('.beat')]);
 function reveal(i, k) {                   // words and icons of chapter i, k: how much of it has played
@@ -97,41 +96,41 @@ if (swipes) addEventListener('keydown', e => {
   if (w) { if (e.repeat || inside(on === document.body ? stops[at] : on, w)) return; e.preventDefault(); go(goal + w); } else if (k === 'Home') go(0); else if (k === 'End') go(LAST);
 });
 $$('.next').forEach(b => b.onclick = () => go(goal + 1)); $('#down').onclick = () => go(0);
-$$('.look').forEach(b => b.onclick = () => open_(b.closest('.stop'), b.getAttribute('aria-expanded') !== 'true'));
+// every chapter has its own address, such as /#projects
+function share(i) { try { history.replaceState(null, '', i ? '#' + stops[i].id : location.pathname + location.search); } catch { } }
+const named = h => stops.findIndex(s => '#' + s.id === h);
+addEventListener('hashchange', () => { const i = named(location.hash); if (i >= 0) go(i); });
+$$('a[href^="#"]').forEach(a => a.onclick = e => { e.preventDefault(); go(named(a.hash)); });
 { const o = new ResizeObserver(measure); stops.forEach(s => o.observe(s)); }
 
-// ---------- the call ----------
+// ---------- the call: a few lines of a real one, about six seconds, then the visitor is the staff ----------
 const call = [
-  ['a', 'Willkommen bei Pitstop. You are welcome to speak English or your own language. Wie kann ich Ihnen helfen?'],
-  ['c', 'I want to make an appointment. For oil change on next Tuesday.'],
-  ['t', 'Checks the calendar: Tuesday, free at 08:00, 09:00, 11:00, 12:00, 15:00, 16:00'],
-  ['a', 'For Tuesday, December fifteenth, I have eight o’clock, eleven o’clock, or three o’clock available.'],
-  ['c', '3:00 would be nice.'], ['a', 'What is the make and model of your car?'], ['c', 'BMW X5'],
-  ['a', 'To confirm, an oil change on Tuesday, December fifteenth, at three o’clock. Is that correct?'], ['c', 'Yes.'],
-  ['t', 'Sends the request: pending'],
-  ['a', 'Your request has been sent, and a colleague will call you to confirm the appointment.']];
-const log = $('#log'), play = $('#play'), stat = $('#stat'), act = $('#act');
+  ['c', 'For oil change on next Tuesday.', 1500],
+  ['a', 'I have eight o’clock, eleven o’clock, or three o’clock available.', 1900],
+  ['c', '3:00 would be nice.', 1300]];
+const log = $('#log'), stat = $('#stat'), act = $('#act');
 log.innerHTML = call.map(([k, t]) => `<li class="${k}">${t}</li>`).join('');
-const state = { ring: 0, lift: 0 }; let S = null, timer, screenTo = () => {}, touch = () => {};
+const state = { ring: 0, lift: 0 }; let S = null, timer, playing = false, heard = false, screenTo = () => {}, touch = () => {};
 const buzz = p => { try { navigator.vibrate?.(p); } catch { } };
-const show = end => { $('#ticket').hidden = !end; log.hidden = end; };   // transcript and request share one place
-function ask() { show(true); stat.textContent = 'Waiting for you'; act.style.display = ''; screenTo('Pending'); liftTo(0); }
+const show = end => { $('#ticket').hidden = !end; log.hidden = end; };   // the call and the request share one place
+function ask() { playing = false; heard = true; state.ring = 0; show(true); stat.textContent = 'Waiting for you'; act.style.display = ''; screenTo('Pending'); liftTo(0); }
 function liftTo(v) { if (window.gsap && !calm) gsap.to(state, { lift: v, duration: 1.6, ease: 'power2.inOut', onUpdate: touch, overwrite: 'auto' }); else { state.lift = v; touch(); } }
-play.onclick = () => {
-  clearTimeout(timer); const li = [...log.children];
-  if (play.dataset.on) { li.forEach(l => l.hidden = false); state.ring = 0; delete play.dataset.on; play.textContent = 'Play again'; ask(); return; }
-  play.dataset.on = 1; play.textContent = 'Skip to the end'; show(false); li.forEach(l => l.hidden = true); state.ring = 1; screenTo('Ringing'); liftTo(0); buzz([180, 90, 180]);
-  let i = 0; const next = () => {
-    state.ring = 0; if (i < li.length) { li[i].hidden = false; log.scrollTop = 1e5; const d = 650 + call[i][1].length * 16; i++; timer = setTimeout(next, d); }
-    else { delete play.dataset.on; play.textContent = 'Play again'; ask(); buzz(60); }
-  }; timer = setTimeout(next, 1300);
-};
+function ring() {
+  clearTimeout(timer); if (calm) return ask();
+  const li = [...log.children]; li.forEach(l => l.hidden = true); playing = true; state.ring = 1; show(false); stops[at].scrollTo({ top: 1e4, behavior: 'smooth' }); screenTo('Ringing'); liftTo(0);
+  let i = 0; const next = () => { state.ring = 0; if (i === li.length) return ask(); li[i].hidden = false; timer = setTimeout(next, call[i++][2]); };
+  timer = setTimeout(next, 900);
+}
+function arrive() { if (heard) return; if (calm) return ask(); clearTimeout(timer); [...log.children].forEach(l => l.hidden = true); timer = setTimeout(ring, 700); }   // plays once by itself
+function hush() { clearTimeout(timer); playing = false; state.ring = 0; }
+$('#play').onclick = ring;
 const decide = ok => { stat.textContent = ok ? 'Confirmed. The car goes up.' : 'Declined. The hour is free again.'; act.style.display = 'none'; screenTo(ok ? 'Confirmed' : 'Declined'); liftTo(ok ? 1 : 0); buzz(ok ? [30, 40, 60] : 30); };
 $('#yes').onclick = () => decide(true); $('#no').onclick = () => decide(false);
 
-function hush() { if (play.dataset.on) { clearTimeout(timer); delete play.dataset.on; play.textContent = 'Play the call'; state.ring = 0; [...log.children].forEach(l => l.hidden = false); } }
-
-chapter(0); show_();
+const first = Math.max(0, named(location.hash));    // someone sent a link to one chapter
+if (swipes) goal = pos = first;
+chapter(first); show_();
+if (first && !swipes) setTimeout(() => scrollTo(0, (from[first] + HOLD[first]) * U));
 
 if (window.gsap) {
 S = null; try { if (window.THREE) S = Scene3D; } catch (e) { console.warn(e); }
@@ -147,7 +146,7 @@ const V = [
   { ...NIGHT, y: 1, w: 9.4, h: 14.6, mh: 12.8, a: .7, e: .5, m: [.44, .32], d: [.735, .54], x: .16, hz: [.42, .56], sky: '#0e1530', mid: '#232d58', glow: '#574a72', far: '#1f274c', land: '#141a33', sun: [[.86, .7], [.52, .9]], sunO: 0, disc: '#ff8a5c', moon: [[.2, .22], [.56, .24]], moonO: .8, stars: .7 },
   { ...NIGHT, y: 1.3 + Y('1'), w: 9.4, h: 12.8, a: .8, e: .48, m: [.44, .32], d: [.71, .52], x: .4, hz: [.42, .64], sky: '#0a1024', mid: '#152142', glow: '#283a69', far: '#172448', land: '#101830', sun: [[.5, .7], [.72, .95]], sunO: 0, disc: '#ff8a5c', moon: [[.42, .1], [.7, .13]], moonO: 1, stars: 1 },
   { ...NIGHT, y: 1.3 + Y('2'), w: 9.4, h: 12.8, a: .74, e: .44, m: [.44, .32], d: [.71, .52], x: .68, hz: [.42, .7], sky: '#080d1d', mid: '#101c38', glow: '#1d3459', far: '#132143', land: '#0d152a', sun: [[.2, .7], [.9, 1]], sunO: 0, disc: '#ff8a5c', moon: [[.74, .1], [.84, .12]], moonO: 1, stars: 1 },
-  { ...NIGHT, y: 1.3 + Y('3'), w: 9.2, h: 12.8, a: .84, e: .46, m: [.44, .3], d: [.71, .52], x: .86, hz: [.42, .76], sky: '#0b1126', mid: '#1f2750', glow: '#6d4a68', far: '#242a54', land: '#151a34', sun: [[.84, .66], [.94, 1]], sunO: 0, disc: '#ff8a5c', moon: [[.92, .2], [.95, .24]], moonO: .7, stars: .8 },
+  { ...NIGHT, y: 1.3 + Y('3'), w: 9.2, h: 12.8, a: .84, e: .46, m: [.44, .17], d: [.71, .52], x: .86, hz: [.36, .76], sky: '#0b1126', mid: '#1f2750', glow: '#6d4a68', far: '#242a54', land: '#151a34', sun: [[.84, .66], [.94, 1]], sunO: 0, disc: '#ff8a5c', moon: [[.92, .2], [.95, .24]], moonO: .7, stars: .8 },
   { y: 1.7 + Y('R'), w: 12.6, h: 18, a: .74, e: .4, m: [.47, .34], d: [.71, .54], x: 1, hz: [.5, .8], sky: '#7fa6d6', mid: '#e9c3b4', glow: '#ffdba6', far: '#b99fb4', land: '#ecd3bd', sun: [[.84, .38], [.93, .6]], sunO: 1, disc: '#fff1c4', moon: [[.95, .4], [.97, .5]], moonO: 0, stars: 0, g: '#2a4fc4', fg: '#10162a', inv: '#ffffff', n: 1, lit: .25, sunI: 2.8, sunC: '#ffe0bd', hemI: 1.9, hemC: '#e6ecff' }];
 const P = Array(9).fill(0); let dirty = 3, desk = false;      // P: how much of each floor is built
 let moved = true;                          // moved: something big changed place, so shadows must be drawn again
@@ -156,7 +155,6 @@ const mix = (a, b, t) => { const o = {}; for (const k in b) { const x = a[k], y 
 for (const v of V) v.mh ||= v.h;
 const ride = { y: 0, up: 0 }, open = LV.map(() => 0), AWAY = 15; let now = V[0], c = 0, sway = 0, intro = null;
 let inner = 0, tq = 0;                    // inner: smoothed progress inside a chapter, tq: how far the tools have unwound
-const room = { up: 0 }; peek = v => gsap.to(room, { up: v, duration: calm ? .01 : 1, ease: 'power3.out', overwrite: true, onUpdate: touch });
 const num = f => f(now), col = k => now[k];
 function place(v) {                       // v: 0..5
   c = v; const i = Math.min(LAST - 1, Math.floor(v)), f = v - i; now = f <= 0 ? V[i] : f >= 1 ? V[i + 1] : mix(V[i], V[i + 1], f);
@@ -266,7 +264,7 @@ function render(time) {
     if (c > 3) S.speak(time, play.dataset.on ? 1.15 : .45); if (c < 1.6 && (blink -= 1) < 0) { blink = 14; S.leds.userData.draw(S.led(++seed)); } }
   S.parts[3].phone.rotation.x = state.ring && !calm ? Math.sin(time * 46) * .09 * (Math.sin(time * 5) > -.3) : 0;
   // camera
-  const y = num(v => v.y), W = Math.max(num(v => v.w), num(v => !desk && v.mh || v.h) * vw / vh), H = W * vh / vw, a = num(v => v.a) + sway + (inner - .5) * .16 + orbit.a + orbit.mx * .1, e = num(v => v.e) + orbit.my * .05, cx = num(v => g2(v, 0)), cy = num(v => g2(v, 1)) - (desk ? 0 : room.up), cam = S.cam;
+  const y = num(v => v.y), W = Math.max(num(v => v.w), num(v => !desk && v.mh || v.h) * vw / vh), H = W * vh / vw, a = num(v => v.a) + sway + (inner - .5) * .16 + orbit.a + orbit.mx * .1, e = num(v => v.e) + orbit.my * .05, cx = num(v => g2(v, 0)), cy = num(v => g2(v, 1)), cam = S.cam;
   cam.left = -cx * W; cam.right = (1 - cx) * W; cam.top = cy * H; cam.bottom = -(1 - cy) * H; cam.updateProjectionMatrix();
   cam.position.set(Math.sin(a) * Math.cos(e) * 50, y + Math.sin(e) * 50, Math.cos(a) * Math.cos(e) * 50); cam.lookAt(0, y, 0);
   if (S.dims.visible) S.dims.children.forEach(d => { d.material.opacity = dO; if (d.userData.face) d.quaternion.copy(cam.quaternion); });
@@ -285,7 +283,7 @@ gsap.ticker.add((time, dt) => {
   if (Math.abs(gap) > .0004 || (gap && swipes)) { if (intro?.isActive() && to > .02) intro.timeScale(7); place(swipes || calm ? to : c + gap * (1 - Math.exp(-Math.min(dt, 60) / 150))); }
   if (Math.abs(orbit.tx - orbit.mx) + Math.abs(orbit.ty - orbit.my) > .002) { orbit.mx += (orbit.tx - orbit.mx) * .05; orbit.my += (orbit.ty - orbit.my) * .05; dirty = Math.max(dirty, 1); }
   // life in the rooms: every frame on a computer, every second frame on a phone, none on a struggling device
-  if (R && !calm && !document.hidden && (!slow || state.ring || play.dataset.on) && (desk || (odd = !odd))) { sway = desk ? Math.sin(time * .3) * .035 : 0; dirty = Math.max(dirty, 1); }
+  if (R && !calm && !document.hidden && (!slow || state.ring || playing) && (desk || (odd = !odd))) { sway = desk ? Math.sin(time * .3) * .035 : 0; dirty = Math.max(dirty, 1); }
   if (!dirty) { was = 0; return; } dirty--; render(time);
   if (was && !slow) { ft += dt; if (++fn >= 50) { if (ft / fn > 26) { slow = true; if (R) { S.sun.shadow.mapSize.set(512, 512); S.sun.shadow.map?.dispose(); S.sun.shadow.map = null; } size(); } ft = fn = 0; } } was = 1;
 });
