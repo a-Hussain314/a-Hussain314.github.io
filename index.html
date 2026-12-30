@@ -68,28 +68,24 @@ h2{font-size:min(9.4vw,5.6svh)}
 .btn:hover{background:color-mix(in srgb,var(--fg) 24%,transparent)}.btn:active{transform:scale(.95)}
 .btn.next,.btn.next:hover,.btn.go,.btn.go:hover{background:var(--fg);color:var(--inv)}
 .btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .5s var(--out)}
-.look[aria-expanded=true] svg{transform:rotate(45deg)}
 #hello .next svg{animation:up 2.2s ease-in-out infinite}
 @keyframes up{50%{transform:translateY(-4px)}}
-.more{width:100%;display:grid;grid-template-rows:0fr;visibility:hidden;margin-top:-12px;transition:grid-template-rows .7s var(--out),visibility .7s,margin .7s var(--out)!important}
-.more.open{grid-template-rows:1fr;visibility:visible;margin-top:0}
-.more>div{overflow:hidden;display:grid;gap:10px;align-content:start;justify-items:start}
 .links{display:flex;flex-wrap:wrap;gap:0 22px;font-weight:600}.links a{padding:9px 0}
 .mail{font:800 clamp(20px,5.9vw,30px)/1.2 var(--disp);letter-spacing:-.02em;padding:4px 0}
 
-.call{width:100%;background:#1a2547;color:#fff;border-radius:24px;padding:14px;display:grid;gap:10px}
-#log,#ticket{height:min(150px,21svh)}
-#log{overflow-y:auto;overscroll-behavior:contain;margin:0;padding:0 2px 4px 0;list-style:none;display:grid;gap:7px;align-content:start;font-size:16px;line-height:1.35;scrollbar-width:none}
-#log li{max-width:88%;justify-self:start;padding:8px 13px;border-radius:18px 18px 18px 5px;background:#2c3c6c;animation:rise .6s var(--out)}
+.call{width:100%;background:#1a2547;color:#fff;border-radius:22px;padding:12px;display:grid;gap:8px}
+#stage{display:grid;height:148px}#stage>*{grid-area:1/1}
+#log{margin:0;padding:0;list-style:none;display:grid;gap:7px;align-content:end;overflow:hidden;font-size:15px;line-height:1.35}
+#log li{max-width:88%;justify-self:start;padding:7px 13px;border-radius:18px 18px 18px 5px;background:#2c3c6c;animation:rise .5s var(--out)}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}}
 #log .c{justify-self:end;background:#fff;color:var(--ink);border-radius:18px 18px 5px 18px}
-#log .t{max-width:100%;font-size:14px;font-weight:600;background:#0e1530;border-radius:12px}
-#ticket{background:#fff;color:var(--ink);border-radius:16px;padding:12px 14px;display:grid;gap:10px;align-content:center}
-#ticket b{display:block;font:800 21px/1.2 var(--disp)}
+#ticket{background:#fff;color:var(--ink);border-radius:14px;padding:12px 14px;display:grid;gap:10px;align-content:center;animation:rise .5s var(--out)}
+#ticket b{display:block;font:800 20px/1.2 var(--disp)}
 #log li[hidden],#log[hidden],#ticket[hidden]{display:none}
 #ticket .btn{background:#eef1f8}#ticket #yes{background:var(--red);color:#1c0a04}
-#play{background:#fff;color:var(--ink)}
-#stat{font-weight:600}
+#stat{font-weight:600;font-size:16px}
+.cap{display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:0 4px}
+.cap button{border:0;background:none;padding:0 6px;min-height:32px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 .small{font-size:15px;line-height:1.4}
 
 #kit{list-style:none;margin:0;padding:0;width:100%;display:grid;grid-template-columns:repeat(6,1fr);gap:11px 2px}
@@ -107,7 +103,7 @@ h2{font-size:min(9.4vw,5.6svh)}
 .beat.seen>div{opacity:1;transform:none;transition-delay:.05s}
 h3{font:800 21px/1.15 var(--disp);letter-spacing:-.02em;margin:0}
 .job{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;align-items:baseline;font-size:.94em;line-height:1.42}
-.job span{font-size:.84em;opacity:.78}.job p{grid-column:1/-1}
+.job span{font-size:.84em;opacity:.78}.job p,.job em{grid-column:1/-1}.job em{font-style:normal;font-weight:600}
 .job.big h3,article h3{font-size:26px}
 article{display:grid;gap:12px;justify-items:start;width:100%}
 .me{display:block;width:80px;height:80px;border-radius:50%;object-fit:cover;background:color-mix(in srgb,var(--fg) 16%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--fg) 45%,transparent);font:800 22px/1 var(--disp);letter-spacing:-.02em}
@@ -118,7 +114,11 @@ nav button{position:relative;flex:1 1 auto;height:46px;text-align:left;padding:0
 nav button:before{content:"";position:absolute;left:6px;right:6px;top:5px;height:3px;border-radius:3px;background:currentColor;opacity:.22}
 nav button:after{content:"";position:absolute;left:6px;right:6px;top:5px;height:3px;border-radius:3px;background:currentColor;transform:scaleX(var(--p,0));transform-origin:0 50%}
 nav button[aria-current=step]{opacity:1;font-weight:700}
-@media(max-height:700px) and (max-width:859px){.me{width:60px;height:60px}#kit{gap:7px 2px}#kit svg{width:20px;height:20px}body{font-size:16px;line-height:1.42}.stop{gap:9px;padding-top:70px}.btn{min-height:44px;padding:0 16px}}
+@media(max-height:700px) and (max-width:859px){.me{width:60px;height:60px}#kit{gap:7px 2px}#kit svg{width:20px;height:20px}body{font-size:16px;line-height:1.42}.stop{gap:9px;padding-top:70px}.btn{min-height:44px;padding:0 16px}
+  #projects{max-height:82svh}#stage{height:134px}.cap{display:none}.call{padding:10px}#log{font-size:14px}}
+
+/* phones: words that scroll fade out before they reach the drawing */
+@media(max-width:859px) and (orientation:portrait){.stop{-webkit-mask:linear-gradient(#0000 56px,#000 74px);mask:linear-gradient(#0000 56px,#000 74px)}}
 
 /* wide screens: words on the open sky at the left, tower at the right */
 @media(min-width:860px),(orientation:landscape) and (max-height:520px){
@@ -129,8 +129,8 @@ nav button[aria-current=step]{opacity:1;font-weight:700}
   .stop{padding:4px;margin:-4px;gap:min(24px,2.8svh);width:100%;max-height:calc(100svh - 96px);font-size:clamp(17px,1.45vw,23px)}
   h1{font-size:min(8.4vw,20svh,158px);line-height:.92;letter-spacing:-.045em}h1 br{display:inline}
   h2{font-size:min(5vw,11svh,88px);letter-spacing:-.04em}
-  .stop>p,.more p{max-width:24em}
-  #log,#ticket{height:min(230px,26svh)}
+  .stop>p{max-width:24em}
+  #stage{height:min(170px,24svh)}
   .mail{font-size:min(2.3vw,34px)}
   #kit{gap:min(22px,2.4svh) 4px}#kit li{font-size:clamp(11px,.88vw,14px);gap:8px}#kit svg{width:min(32px,4.2svh);height:min(32px,4.2svh)}
   .beat{grid-template-rows:1fr;margin-top:0}
@@ -142,6 +142,7 @@ nav button[aria-current=step]{opacity:1;font-weight:700}
 }
 @media(orientation:landscape) and (max-height:520px){#kit svg{width:18px;height:18px}#kit{gap:6px 2px}#kit li{font-size:9.500px;gap:2px}.me{width:46px;height:46px}#hello .btn{min-height:40px}#about h2{font-size:7.6svh}#about{font-size:14px;line-height:1.38}.job{font-size:13.500px;gap:0 10px}.stop{gap:9px;font-size:16px}h1{font-size:14.5svh}main{padding-top:44px}.btn{min-height:42px;font-size:15px;padding:0 15px}nav{top:0}nav button{font-size:13px;min-width:0}}
 @media(orientation:landscape) and (max-height:520px) and (max-width:780px){#kit{width:100%}#kit li{font-size:8px;letter-spacing:-.02em}#tools{width:calc(100% + 26px)}.stop{font-size:13.500px;gap:7px}#about{font-size:12.500px}.job{font-size:12px}#work h2,#about h2{font-size:7svh}.btn{font-size:14px;padding:0 13px}nav{gap:7px}nav button{font-size:12px}}
+@media(orientation:landscape) and (max-height:520px){#stage{height:112px}#ticket{padding:8px 12px;gap:6px}#ticket b{font-size:17px}#stat{font-size:14px}#log{font-size:13px;gap:4px}#log li{padding:4px 10px}.cap{display:none}.call{padding:8px}}
 @media(orientation:landscape) and (max-height:350px){.me{display:none}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
 </style>
@@ -172,7 +173,7 @@ nav button[aria-current=step]{opacity:1;font-weight:700}
   <img class="me" src="photo.jpg" width="360" height="360" alt="Ahmed Hussain">
   <h1>Ahmed <br>Hussain</h1>
   <p>Senior full stack engineer in Vienna. 6+&nbsp;years of web and mobile products, and lately a lot of AI agents.</p>
-  <div class="row"><button class="btn next">Come up<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 11l7-7 7 7"/></svg></button></div>
+  <div class="row"><button class="btn next">Come up<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 11l7-7 7 7"/></svg></button><a class="btn" href="#projects">See Pitstop AI</a></div>
 </section>
 <section class="stop" id="about" data-n="About" data-hold=".85" data-play=".7">
   <h2>From the database to the last detail</h2>
@@ -182,9 +183,9 @@ nav button[aria-current=step]{opacity:1;font-weight:700}
 </section>
 <section class="stop" id="work" data-n="Work" data-hold="1.1" data-play=".9">
   <h2>Where I’ve worked</h2>
-  <div class="beat"><div><div class="job big"><h3>PlanRadar</h3><span>2022 – 2026, Cairo then Vienna</span><p>Software for construction and real estate. I owned the BIMcollab frontend, built document management in React Native, and worked on the AI Agent Builder.</p></div></div></div>
-  <div class="beat"><div><div class="job"><h3>VA Computing</h3><span>2020 – 2022, Cairo</span><p>Fast web apps in React and Next.js, and the APIs behind web and mobile.</p></div></div></div>
-  <div class="beat"><div><div class="job"><h3>Urgent Solutions</h3><span>2020, Cairo</span><p>My first full stack role, with React and Node.js.</p></div></div></div>
+  <div class="beat"><div><div class="job big"><h3>PlanRadar</h3><span>2022 – 2026, Cairo then Vienna</span><em>React Native, then Frontend Engineer</em><p>Software for construction and real estate. I shipped the full mobile document system, owned the BIMcollab frontend with its two-way sync, delivered digital signatures, and worked on the AI Agent Builder.</p></div></div></div>
+  <div class="beat"><div><div class="job"><h3>VA Computing</h3><span>2020 – 2022, Cairo</span><em>Full Stack Developer</em><p>Fast web apps in React and Next.js, and the APIs behind web and mobile.</p></div></div></div>
+  <div class="beat"><div><div class="job"><h3>Urgent Solutions</h3><span>2020, Cairo</span><em>Full Stack Developer</em><p>Where I started, with React and Node.js.</p></div></div></div>
 </section>
 <section class="stop" id="tools" data-n="Tools" data-hold="1.25" data-play="1.5">
   <h2>What I build with</h2>
@@ -195,13 +196,17 @@ nav button[aria-current=step]{opacity:1;font-weight:700}
   <!-- one <article> per project -->
   <article><h3>Pitstop AI</h3>
   <p>An AI receptionist for a car workshop. Customers call or chat, it finds a free slot, and a person always confirms the booking.</p>
-  <div class="row"><a class="btn go" href="https://pitstop-ai-mauve.vercel.app">Live demo</a><a class="btn" href="https://github.com/a-Hussain314/pitstop-ai">Code</a><button class="btn look" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>See a call</button></div>
-  <div class="more"><div>  <div class="call">
-    <ol id="log" tabindex="0" aria-label="Transcript of a call"></ol>
-    <div id="ticket" hidden><div><b>Oil change, BMW X5</b>Tue 15 Dec, 15:00. <span id="stat" role="status">Waiting for you</span></div>
-      <div class="row" id="act"><button class="btn" id="yes">Approve</button><button class="btn" id="no">Decline</button></div></div>
-    <div class="row"><button class="btn" id="play">Play the call</button><span class="small">A real call, shortened</span></div>
-  </div><p class="small">Next.js, tRPC, Drizzle, PostgreSQL, Vercel AI SDK, LiveKit, Gemini Live</p></div></div>  </article>
+  <div class="row"><a class="btn go" href="https://pitstop-ai-mauve.vercel.app">Live demo</a><a class="btn" href="https://github.com/a-Hussain314/pitstop-ai">Code</a></div>
+  <!-- a short piece of a real call: it plays by itself when the lift arrives, then the visitor decides -->
+  <div class="call">
+    <div id="stage">
+      <ol id="log" aria-label="Part of a real call"></ol>
+      <div id="ticket" hidden><p><b>Oil change, Tuesday 15:00</b><span id="stat" role="status">Waiting for you</span></p>
+        <div class="row" id="act"><button class="btn" id="yes">Approve</button><button class="btn" id="no">Decline</button></div></div>
+    </div>
+    <div class="cap"><span>From a real call, shortened</span><button id="play">Play again</button></div>
+  </div>
+  <p class="small">The AI once said “booked” without booking. Now the code checks before it lets it hang up.</p></article>
 </section>
 <section class="stop" id="contact" data-n="Contact" data-hold="0" data-play="0">
   <h2>Ahmed Hussain</h2>
